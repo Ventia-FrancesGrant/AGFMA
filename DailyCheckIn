@@ -1,0 +1,55 @@
+graph TD
+    %% Define Styles
+    classDef system fill:#e1f5fe,stroke:#01579b,stroke-width:2px,color:#000;
+    classDef human fill:#fff9c4,stroke:#fbc02d,stroke-width:2px,color:#000;
+    classDef decision fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000;
+    classDef endstate fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000;
+
+    %% Swimlanes / Nodes
+    subgraph System_Automation ["System Automation (NOCBOT & Genesys)"]
+        A[Start: NOCBOT Generates Daily Report]:::system
+        B[Email sent to Subcontractor]:::system
+        C[Task Queued in Genesys]:::system
+    end
+
+    subgraph Operations_Centre ["Ventia Operations Centre"]
+        D[Operator Receives Task]:::human
+        E[Review History & Compare vs Yesterday]:::human
+        F[Open Formitize Form]:::human
+        G[<b>Call Subcontractor</b>]:::human
+        H{Is there a Blocker?}:::decision
+        I[Offer to Update WO in System]:::human
+        J[Update WO in Mobility]:::human
+        K[Log 'Capacity/Operational' in Form]:::human
+        L[Log 'System Issue' in Form]:::human
+    end
+
+    subgraph Outcomes ["Outcomes & Escalation"]
+        M[Email Copy to Subcontractor & Contract Team]:::endstate
+        N[Escalate to Vendor Help]:::endstate
+        O[Commitment for COB Update]:::endstate
+    end
+
+    %% Connections
+    A --> B
+    A --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    
+    H -- No Blocker --> O
+    O --> K
+    
+    H -- Capacity Issue --> I
+    I --> J
+    J --> K
+    
+    H -- System Issue --> L
+    
+    K --> M
+    L --> N
+
+    %% Link Styling
+    linkStyle default stroke:#333,stroke-width:1px;
